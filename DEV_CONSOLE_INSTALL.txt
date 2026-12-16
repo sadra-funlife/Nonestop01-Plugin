@@ -1,0 +1,35 @@
+BombSquad Dev Console installer — Prism Punch FX (API 9)
+
+Paste the following into BombSquad's Dev Console:
+
+exec("""
+import os
+import urllib.request
+
+url = 'https://raw.githubusercontent.com/sadra-funlife/Nonestop01-Plugin/main/prism_punch_fx.py'
+folder = _babase.env()['python_directory_user']
+if not folder:
+    raise RuntimeError('BombSquad user scripts folder is unavailable.')
+
+os.makedirs(folder, exist_ok=True)
+target = os.path.join(folder, 'prism_punch_fx.py')
+temp = target + '.tmp'
+
+request = urllib.request.Request(
+    url,
+    headers={'User-Agent': 'BombSquad-Prism-Punch-FX-Installer'},
+)
+with urllib.request.urlopen(request, timeout=30) as response:
+    data = response.read()
+
+if b'# ba_meta require api 9' not in data:
+    raise RuntimeError('Downloaded file is not marked for API 9.')
+if len(data) < 1000:
+    raise RuntimeError('Downloaded file appears incomplete.')
+
+with open(temp, 'wb') as file:
+    file.write(data)
+os.replace(temp, target)
+
+print('Prism Punch FX installed. Restart BombSquad, then enable it in Plugin Manager.')
+""")
